@@ -2,7 +2,6 @@
 import os
 import sys
 import yaml
-import json
 import time
 import argparse
 import logging
@@ -10,7 +9,7 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 from torch.amp import GradScaler, autocast
-from typing import Dict, List, Optional, Any
+from typing import Dict
 
 # Configure UTF-8 encoding for standard output/error on Windows
 if sys.platform.startswith("win"):
@@ -34,14 +33,14 @@ while root.parent != root:
         break
     root = root.parent
 
-from tokenizer.thai_tokenizer import ThaiTokenizer
-from model.encoder import ModelConfig
-from inference.pipeline import ThaiNLPModel
-from data.datasets import QADataset
-from data.collator import MultiTaskDataCollator
-from training.losses import MultiTaskLoss
-from training.optimizer import get_optimizer, get_scheduler
-from evaluation.metrics import compute_qa_metrics
+from tokenizer.thai_tokenizer import ThaiTokenizer  # noqa: E402
+from model.encoder import ModelConfig  # noqa: E402
+from inference.pipeline import ThaiNLPModel  # noqa: E402
+from data.datasets import QADataset  # noqa: E402
+from data.collator import MultiTaskDataCollator  # noqa: E402
+from training.losses import MultiTaskLoss  # noqa: E402
+from training.optimizer import get_scheduler  # noqa: E402
+from evaluation.metrics import compute_qa_metrics  # noqa: E402
 
 logging.basicConfig(
     level=logging.INFO,
@@ -246,7 +245,7 @@ def main():
         raise FileNotFoundError(f"ไม่พบ checkpoint: {ckpt_file}")
     
     log.info(f"Loading checkpoint from {ckpt_file} ...")
-    ckpt = torch.load(ckpt_file, map_location=device)
+    ckpt = torch.load(ckpt_file, map_location=device, weights_only=False)
     model.load_state_dict(ckpt["model_state"])
     model.to(device)
 

@@ -2,11 +2,11 @@
 import os
 import logging
 from contextlib import asynccontextmanager
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Optional
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, field_validator, model_validator
 
 from .pipeline import ThaiNLPPipeline
 
@@ -17,15 +17,20 @@ pipeline: Optional[ThaiNLPPipeline] = None
 
 SUPPORTED_TASKS = {"ner", "sentiment", "qa"}
 MODEL_DIR       = os.environ.get("MODEL_DIR", "./outputs")
+CHECKPOINT_NAME = os.environ.get("CHECKPOINT_NAME", "checkpoint_best")
 
 
 # ── Lifespan (แทน on_event deprecated ใน FastAPI 0.93+) ──────────────────────
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global pipeline
-    log.info(f"loading model from {MODEL_DIR}...")
+    log.info(f"loading model from {MODEL_DIR} ({CHECKPOINT_NAME})...")
     try:
-        pipeline = ThaiNLPPipeline(model_dir=MODEL_DIR, device="auto")
+        pipeline = ThaiNLPPipeline(
+            model_dir=MODEL_DIR,
+            device="auto",
+            checkpoint_name=CHECKPOINT_NAME,
+        )
         log.info("pipeline ready ✓")
     except Exception as e:
         log.error(f"ไม่สามารถโหลด model ได้: {e}")
@@ -53,31 +58,38 @@ app.add_middleware(
 # ── Request / Response schemas ────────────────────────────────────────────────
 
 class PredictRequest(BaseModel):
-    text:     str
+    text:     str = ""
     tasks:    List[str]
     question: Optional[str] = None   # สำหรับ QA
     context:  Optional[str] = None   # สำหรับ QA
 
     @field_validator("tasks")
     @classmethod
-    def validate_tasks(cls, tasks):
+    def validate_tasks(cls, tasks: List[str]) -> List[str]:
+        if not tasks:
+            raise ValueError("ต้องระบุ tasks อย่างน้อย 1 task")
         invalid = set(tasks) - SUPPORTED_TASKS
         if invalid:
             raise ValueError(
                 f"task ไม่รู้จัก: {invalid} — รองรับแค่ {SUPPORTED_TASKS}"
             )
-        if not tasks:
-            raise ValueError("ต้องระบุ tasks อย่างน้อย 1 task")
         return tasks
 
-    @field_validator("text")
-    @classmethod
-    def validate_text(cls, text):
-        if not text or not text.strip():
-            raise ValueError("text ต้องไม่ว่าง")
-        if len(text) > 5000:
+    @model_validator(mode="after")
+    def validate_task_inputs(self) -> "PredictRequest":
+        needs_text = any(t in self.tasks for t in ("ner", "sentiment"))
+        if needs_text and (not self.text or not self.text.strip()):
+            raise ValueError("text ต้องไม่ว่างสำหรับ task ner/sentiment")
+        if len(self.text) > 5000:
             raise ValueError("text ยาวเกินไป (max 5000 chars)")
-        return text
+        if "qa" in self.tasks:
+            if not self.question or not self.question.strip():
+                raise ValueError("qa task ต้องระบุ question")
+            if not self.context or not self.context.strip():
+                raise ValueError("qa task ต้องระบุ context")
+            if len(self.question) > 1000 or len(self.context) > 5000:
+                raise ValueError("question (max 1000) หรือ context (max 5000) ยาวเกินไป")
+        return self
 
 
 class NERToken(BaseModel):
@@ -142,6 +154,6 @@ async def list_tasks():
         "usage": {
             "ner":       {"required": ["text"], "optional": []},
             "sentiment": {"required": ["text"], "optional": []},
-            "qa":        {"required": ["text", "question", "context"], "optional": []},
+            "qa":        {"required": ["question", "context"], "optional": ["text"]},
         }
     }

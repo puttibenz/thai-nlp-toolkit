@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 from torch import Tensor
-from typing import Dict, Any
+from typing import Dict
 
 class MultiTaskLoss(nn.Module):
     """

@@ -1,9 +1,8 @@
 import json
 import logging
 import torch
-from pathlib import Path
 from torch.utils.data import Dataset
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from tokenizer.preprocess import preprocess_thai
 

@@ -13,7 +13,7 @@ while root.parent != root:
         break
     root = root.parent
 
-from model.attention import MultiHeadSelfAttention
+from model.attention import MultiHeadSelfAttention  # noqa: E402
 
 class TransformerBlock(nn.Module):
     """Pre-norm Transformer encoder block.

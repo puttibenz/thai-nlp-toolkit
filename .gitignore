@@ -20,13 +20,16 @@ desktop.ini
 
 # Local data & outputs (exclude raw datasets and checkpoints from git)
 data/raw/
+data/corpus/
 outputs/
+*.pt
 *.model
 *.vocab
 *.log
 *.zip
 
-# Pytest / coverage
+# Pytest / ruff / coverage
 .pytest_cache/
+.ruff_cache/
 .coverage
 htmlcov/

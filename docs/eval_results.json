@@ -1,0 +1,599 @@
+{
+  "metadata": {
+    "evaluated_at": "2026-12-09",
+    "hardware": {
+      "device": "cpu",
+      "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+      "processor": "x86_64",
+      "cpu_count": 2,
+      "torch_version": "2.15.0+cpu"
+    },
+    "datasets": {
+      "ner": {
+        "name": "pythainlp/thainer-corpus-v2.2",
+        "splits": {
+          "train": 4379,
+          "validation": 1475,
+          "test": 1472
+        },
+        "metric": "Entity-level CoNLL F1"
+      },
+      "sentiment": {
+        "name": "pythainlp/wisesight_sentiment (pos/neu/neg, excluding q)",
+        "splits": {
+          "train": 21152,
+          "validation": 2362,
+          "test": 2614
+        },
+        "metric": "Accuracy & Macro-F1"
+      },
+      "qa": {
+        "name": "wannaphong/iapp_wiki_qa_squad",
+        "splits": {
+          "train": 5761,
+          "validation": 742,
+          "test": 739
+        },
+        "metric": "SQuAD Exact Match & F1 (Thai char-F1 fallback)",
+        "qa_span_match_rate_test": "725/739 (98.1%)"
+      }
+    },
+    "model_config": {
+      "vocab_size": 32000,
+      "d_model": 256,
+      "num_heads": 8,
+      "num_layers": 6,
+      "d_ff": 1024,
+      "max_seq_len": 512
+    }
+  },
+  "model_stats": {
+    "parameters": {
+      "encoder_embedding": {
+        "total": 8192512,
+        "trainable": 8192512
+      },
+      "encoder_blocks": {
+        "total": 4733952,
+        "trainable": 4733952
+      },
+      "encoder_norm": {
+        "total": 512,
+        "trainable": 512
+      },
+      "encoder_total": {
+        "total": 12926976,
+        "trainable": 12926976
+      },
+      "ner_head": {
+        "total": 1799,
+        "trainable": 1799
+      },
+      "sentiment_head": {
+        "total": 66563,
+        "trainable": 66563
+      },
+      "qa_head": {
+        "total": 514,
+        "trainable": 514
+      },
+      "total": {
+        "total": 12995852,
+        "trainable": 12995852
+      }
+    },
+    "latency_cpu_ms": {
+      "ner_seq64": {
+        "seq_len": 64,
+        "runs": 100,
+        "mean_ms": 12.58,
+        "p50_ms": 12.32,
+        "p95_ms": 14.44,
+        "min_ms": 10.69,
+        "max_ms": 18.51
+      },
+      "ner_seq128": {
+        "seq_len": 128,
+        "runs": 100,
+        "mean_ms": 29.08,
+        "p50_ms": 28.31,
+        "p95_ms": 37.12,
+        "min_ms": 21.54,
+        "max_ms": 45.75
+      },
+      "sentiment_seq64": {
+        "seq_len": 64,
+        "runs": 100,
+        "mean_ms": 11.61,
+        "p50_ms": 11.5,
+        "p95_ms": 12.49,
+        "min_ms": 10.72,
+        "max_ms": 13.62
+      },
+      "sentiment_seq128": {
+        "seq_len": 128,
+        "runs": 100,
+        "mean_ms": 29.57,
+        "p50_ms": 27.9,
+        "p95_ms": 42.42,
+        "min_ms": 22.12,
+        "max_ms": 65.3
+      },
+      "qa_seq256": {
+        "seq_len": 256,
+        "runs": 100,
+        "mean_ms": 100.26,
+        "p50_ms": 99.25,
+        "p95_ms": 109.05,
+        "min_ms": 93.55,
+        "max_ms": 118.34
+      }
+    }
+  },
+  "checkpoints": {
+    "multitask_checkpoint_final": {
+      "checkpoint": "thai_nlp_outputs/checkpoint_final",
+      "global_step": 50000,
+      "notes": "Primary 50,000-step multi-task checkpoint trained from scratch on all 3 tasks.",
+      "metrics": {
+        "ner": {
+          "ner_precision": 0.6451,
+          "ner_recall": 0.6269,
+          "ner_f1": 0.6359,
+          "ner_f1_ORGANIZATION": 0.6533,
+          "ner_f1_LOCATION": 0.6054,
+          "ner_f1_PERSON": 0.6411
+        },
+        "sentiment": {
+          "sentiment_accuracy": 0.6909,
+          "sentiment_macro_f1": 0.6437
+        },
+        "qa": {
+          "qa_exact_match": 0.0812,
+          "qa_f1": 0.2238
+        }
+      },
+      "error_samples": {
+        "ner": [
+          {
+            "text": "กระทรวงวัฒนธรรมต้านตั้งเลิฟแลนด์ที่พัทยา",
+            "gold_entities": [
+              {
+                "entity": "กระทรวงวัฒนธรรม",
+                "type": "ORGANIZATION"
+              },
+              {
+                "entity": "พัทยา",
+                "type": "LOCATION"
+              }
+            ],
+            "pred_entities": [
+              {
+                "entity": "กระทรวงวัฒนธรรมต้าน",
+                "type": "ORGANIZATION"
+              }
+            ]
+          },
+          {
+            "text": "เขาทำงานที่วิทยาลัยการปกครองท้องถิ่นมหาวิทยาลัยขอนแก่น",
+            "gold_entities": [
+              {
+                "entity": "วิทยาลัยการปกครองท้องถิ่น",
+                "type": "ORGANIZATION"
+              },
+              {
+                "entity": "มหาวิทยาลัยขอนแก่น",
+                "type": "ORGANIZATION"
+              }
+            ],
+            "pred_entities": [
+              {
+                "entity": "มหาวิทยาลัยขอนแก่น",
+                "type": "ORGANIZATION"
+              }
+            ]
+          },
+          {
+            "text": "มหาวิทยาลัยขอนแก่นจัดพิธีปฐมนิเทศการฝึกภาคสนามร่วมสนับสนุนนักศึกษาเรียนรู้ชุมชนหวังยกระดับคุณภาพชีวิตชาวอีสานยั่งยืนที่อำเภอบ้านฝางจังหวัดขอนแก่น",
+            "gold_entities": [
+              {
+                "entity": "มหาวิทยาลัยขอนแก่น",
+                "type": "ORGANIZATION"
+              },
+              {
+                "entity": "อีสาน",
+                "type": "LOCATION"
+              },
+              {
+                "entity": "อำเภอบ้านฝาง",
+                "type": "LOCATION"
+              },
+              {
+                "entity": "จังหวัดขอนแก่น",
+                "type": "LOCATION"
+              }
+            ],
+            "pred_entities": [
+              {
+                "entity": "มหาวิทยาลัยขอนแก่น",
+                "type": "ORGANIZATION"
+              },
+              {
+                "entity": "อำเภอ",
+                "type": "LOCATION"
+              },
+              {
+                "entity": "จังหวัดขอนแก่น",
+                "type": "LOCATION"
+              }
+            ]
+          },
+          {
+            "text": "กระทรวงอุตสาหกรรมจัดสัมมนาแนะผู้ประกอบการอุตสาหกรรมไม้เพื่อพัฒนาเพิ่มมูลค่าสินค้าด้านการผลิตและส่งออกรองรับการเป็นประชาคมเศรษฐกิจอาเซียน",
+            "gold_entities": [
+              {
+                "entity": "กระทรวงอุตสาหกรรม",
+                "type": "ORGANIZATION"
+              },
+              {
+                "entity": "ประชาคมเศรษฐกิจอาเซียน",
+                "type": "ORGANIZATION"
+              }
+            ],
+            "pred_entities": [
+              {
+                "entity": "กระทรวงอุตสาหกรรม",
+                "type": "ORGANIZATION"
+              },
+              {
+                "entity": "อาเซียน",
+                "type": "ORGANIZATION"
+              }
+            ]
+          },
+          {
+            "text": "นายประกอบรัตน์เดชากุลทนายความตัวแทนของนางสังวาลย์กล่าวว่าลูกความเรียกค่าเสียหายเป็นเงิน6ล้านบาทเพราะได้รับบาดเจ็บสาหัสขาซ้ายหัก2ท่อนแผ่นหลังถูกน้ำร้อนจากหม้อน้ำรถลวกต้องรักษาโดยการขูดเอาเนื้อที่ตายทิ้งแล้วเอาเนื้อมาปะติดใหม่ในทางการแพทย์นั้นยังต้องรักษาอย่างต่อเนื่องและมีค่าใช้จ่ายมากอีกทั้งต้องคำนึงถึงค่าขาดรายได้ในขณะที่พักรักษาตัวด้วย",
+            "gold_entities": [
+              {
+                "entity": "นายประกอบรัตน์เดชากุล",
+                "type": "PERSON"
+              },
+              {
+                "entity": "นางสังวาลย์",
+                "type": "PERSON"
+              }
+            ],
+            "pred_entities": [
+              {
+                "entity": "นายประกอบรัตน์เดชากุล",
+                "type": "PERSON"
+              },
+              {
+                "entity": "นางสัง",
+                "type": "PERSON"
+              }
+            ]
+          }
+        ],
+        "sentiment": [
+          {
+            "text": "ทานได้ค่ะ น้ำซุป MK ต้มมาจากหัวผักกาด ซีอิ้วขาว เกลือ แลน้ำตาลค่ะ",
+            "gold_label": "neutral",
+            "pred_label": "positive",
+            "confidence": 0.9994
+          },
+          {
+            "text": "เคล็ดลับที่ขาดไม่ได้ในการป้องกันผิวจากแสงแดด คือการทาครีมกันแดด สาวๆบ้างคนอาจจะคิดว่ามันไม่ใช่เรื่องสำคัญเท่าไหร่ แต่บอกเลยว่า ผิดมาก เพราะแสงแดดสมัยนี้แรงมาก และมีอนุภาพการทำลายผิวสูงมาก ถ้าไม่อยากให้ผิวเราถูกทำร้ายแบบซ้ำๆซาก ควรทาครีมกันแดดที่ดีมีคุณภาพอย่าง Eucerin Sun Age Repair Serum ปัจจุบันครีมกันแดดมีมากมายให้เราเลือกซื้อก็จริง แต่ก็อย่าลืมเลือกสิ่งที่ดีที่สุดให้ตัวเราอย่าง Eucerin Sun Acne oil Control ค่ะ",
+            "gold_label": "neutral",
+            "pred_label": "positive",
+            "confidence": 0.9987
+          },
+          {
+            "text": "สำหรับสูตรของผม คือ Jack Daniel's หวานซ่อนเปรี้ยวชื่อ Jack Yellow Life ส่วนประกอบ Jack Daniel's 2 ชอท น้ำเก๊กฮวย น้ำมะนาว ใบมิ้นท์ เกลือเล็กน้อย วิธีปรุง นำ JackDaniel's มาเขย่ากับน้ำเก๊กฮวย เจือด้วยน้ำมะนาวบางๆ ตกแต่งด้วยใบมิ้น เสริฟด้วยแก้วที่ทาเกลือไว้ที่ปากแก้ว รสชาติที่จะได้คือหวาน หอม ซ่อนเปรี้ยว ด้วยคอนเซ็ปว่านี่แหละคือชีวิต จะหวานอย่างเดียวก็จะเลี่ยนไป จะเปรี้ยวเกินไปก็ไม่ใช่เรื่อง จึงควรจะมีทั้งเปรี้ยว ทั้งหวานคละเคล้ากันไปครับ",
+            "gold_label": "neutral",
+            "pred_label": "positive",
+            "confidence": 0.9999
+          },
+          {
+            "text": "เอๅจริงๆถ้ๅมันเปิดให้ใช้และถูกกฎหมๅยจริวคงกลัวจะเก็บภๅษียังไงรึป่ๅว",
+            "gold_label": "neutral",
+            "pred_label": "positive",
+            "confidence": 0.755
+          },
+          {
+            "text": "หมูกระทะ ชาบู บุฟเฟต์ ฮอตพอต นี้คือชื่อลูกน้องมุก",
+            "gold_label": "neutral",
+            "pred_label": "positive",
+            "confidence": 0.9999
+          }
+        ],
+        "qa": [
+          {
+            "question": "อันดับย่อยปลานกขุนทอง เป็นอันดับย่อยของปลาอะไร",
+            "context_preview": "อันดับย่อยปลานกขุนทอง (อังกฤษ: Wrasse, Cichlid, Parrotfish, Damsel) เป็นอันดับย่อยของปลาทะเลกระดูกแข็ง ในอันดับปลากะพง (Perciformes) ใช้ชื่อวิทยาศาสตร์ว่า Labroidei\n\nเป็นปลาที่มีลักษณะร่วมกัน คือ มีริมฝีปากหนา พบได้ทั้งน้ำจืด, น้ำกร่อย และทะเล ซึ่งปลาในอันดับย่อยนี้ ที่เป็นที่รู้...",
+            "gold_answers": [
+              "ปลาทะเลกระดูกแข็ง"
+            ],
+            "pred_answer": "asse, Cichlid, Parrotfish"
+          },
+          {
+            "question": "อันดับย่อยปลานกขุนทอง อยู่ในอันดับอะไร",
+            "context_preview": "อันดับย่อยปลานกขุนทอง (อังกฤษ: Wrasse, Cichlid, Parrotfish, Damsel) เป็นอันดับย่อยของปลาทะเลกระดูกแข็ง ในอันดับปลากะพง (Perciformes) ใช้ชื่อวิทยาศาสตร์ว่า Labroidei\n\nเป็นปลาที่มีลักษณะร่วมกัน คือ มีริมฝีปากหนา พบได้ทั้งน้ำจืด, น้ำกร่อย และทะเล ซึ่งปลาในอันดับย่อยนี้ ที่เป็นที่รู้...",
+            "gold_answers": [
+              "อันดับปลากะพง"
+            ],
+            "pred_answer": "อันดับปลากะพง (Perciformes)"
+          },
+          {
+            "question": "อันดับย่อยปลานกขุนทอง มีริมฝีปากอย่างไร",
+            "context_preview": "อันดับย่อยปลานกขุนทอง (อังกฤษ: Wrasse, Cichlid, Parrotfish, Damsel) เป็นอันดับย่อยของปลาทะเลกระดูกแข็ง ในอันดับปลากะพง (Perciformes) ใช้ชื่อวิทยาศาสตร์ว่า Labroidei\n\nเป็นปลาที่มีลักษณะร่วมกัน คือ มีริมฝีปากหนา พบได้ทั้งน้ำจืด, น้ำกร่อย และทะเล ซึ่งปลาในอันดับย่อยนี้ ที่เป็นที่รู้...",
+            "gold_answers": [
+              "ริมฝีปากหนา"
+            ],
+            "pred_answer": "อันดับย่อยของปลาทะเลกระดูกแข็ง ในอันดับปลากะพง (Perciformes)"
+          },
+          {
+            "question": "ปลาค้าวดำมีชื่อเรียกทางวิทยาศาสตร์ว่าอย่างไร",
+            "context_preview": "ปลาค้าวดำ หรือ ปลาเค้าดำ (ชื่อวิทยาศาสตร์: Wallagonia micropogon) เป็นปลาน้ำจืดชนิดหนึ่ง อยู่ในวงศ์ปลาเนื้ออ่อน (Siluridae) จัดเป็นปลาที่อยู่ในอันดับปลาหนัง (Siluriformes)\nปลาค้าวดำมีรูปร่างลำตัวยาวแต่ค่อนข้างป้อม ลำตัวที่อยู่ค่อนไปทางหางมีลักษณะแบนข้างมาก พื้นลำตัวสีเทาถึงดำสนิท...",
+            "gold_answers": [
+              "ชื่อวิทยาศาสตร์: Wallagonia micropogon"
+            ],
+            "pred_answer": "ชื่อวิทยาศาสตร์: Wallagonia"
+          },
+          {
+            "question": "ปลาค้าวดำเป็นปลาน้ำจืดที่จัดอยู่วงศ์ของพันธุ์ปลาชนิดใด",
+            "context_preview": "ปลาค้าวดำ หรือ ปลาเค้าดำ (ชื่อวิทยาศาสตร์: Wallagonia micropogon) เป็นปลาน้ำจืดชนิดหนึ่ง อยู่ในวงศ์ปลาเนื้ออ่อน (Siluridae) จัดเป็นปลาที่อยู่ในอันดับปลาหนัง (Siluriformes)\nปลาค้าวดำมีรูปร่างลำตัวยาวแต่ค่อนข้างป้อม ลำตัวที่อยู่ค่อนไปทางหางมีลักษณะแบนข้างมาก พื้นลำตัวสีเทาถึงดำสนิท...",
+            "gold_answers": [
+              "วงศ์ปลาเนื้ออ่อน (Siluridae)"
+            ],
+            "pred_answer": "อยู่ในวงศ์ปลาเนื้ออ่อน (Siluridae)"
+          }
+        ]
+      }
+    },
+    "qa_finetuned_checkpoint_best": {
+      "checkpoint": "thai_nlp_outputs/checkpoint_qa_finetuned_final/checkpoint_best",
+      "global_step": 500,
+      "base_checkpoint": "thai_nlp_outputs/checkpoint_final (step 50000)",
+      "notes": "Phase-2 QA fine-tuned checkpoint (unfroze top 2 encoder layers + QA head; selected by best val QA F1=0.2176).",
+      "metrics": {
+        "ner": {
+          "ner_precision": 0.6294,
+          "ner_recall": 0.6237,
+          "ner_f1": 0.6265,
+          "ner_f1_ORGANIZATION": 0.6402,
+          "ner_f1_LOCATION": 0.6017,
+          "ner_f1_PERSON": 0.6315
+        },
+        "sentiment": {
+          "sentiment_accuracy": 0.692,
+          "sentiment_macro_f1": 0.6407
+        },
+        "qa": {
+          "qa_exact_match": 0.0866,
+          "qa_f1": 0.234
+        }
+      },
+      "error_samples": {
+        "ner": [
+          {
+            "text": "กระทรวงวัฒนธรรมต้านตั้งเลิฟแลนด์ที่พัทยา",
+            "gold_entities": [
+              {
+                "entity": "กระทรวงวัฒนธรรม",
+                "type": "ORGANIZATION"
+              },
+              {
+                "entity": "พัทยา",
+                "type": "LOCATION"
+              }
+            ],
+            "pred_entities": [
+              {
+                "entity": "กระทรวงวัฒนธรรมต้าน",
+                "type": "ORGANIZATION"
+              }
+            ]
+          },
+          {
+            "text": "เขาทำงานที่วิทยาลัยการปกครองท้องถิ่นมหาวิทยาลัยขอนแก่น",
+            "gold_entities": [
+              {
+                "entity": "วิทยาลัยการปกครองท้องถิ่น",
+                "type": "ORGANIZATION"
+              },
+              {
+                "entity": "มหาวิทยาลัยขอนแก่น",
+                "type": "ORGANIZATION"
+              }
+            ],
+            "pred_entities": [
+              {
+                "entity": "มหาวิทยาลัยขอนแก่น",
+                "type": "ORGANIZATION"
+              }
+            ]
+          },
+          {
+            "text": "มหาวิทยาลัยขอนแก่นจัดพิธีปฐมนิเทศการฝึกภาคสนามร่วมสนับสนุนนักศึกษาเรียนรู้ชุมชนหวังยกระดับคุณภาพชีวิตชาวอีสานยั่งยืนที่อำเภอบ้านฝางจังหวัดขอนแก่น",
+            "gold_entities": [
+              {
+                "entity": "มหาวิทยาลัยขอนแก่น",
+                "type": "ORGANIZATION"
+              },
+              {
+                "entity": "อีสาน",
+                "type": "LOCATION"
+              },
+              {
+                "entity": "อำเภอบ้านฝาง",
+                "type": "LOCATION"
+              },
+              {
+                "entity": "จังหวัดขอนแก่น",
+                "type": "LOCATION"
+              }
+            ],
+            "pred_entities": [
+              {
+                "entity": "มหาวิทยาลัยขอนแก่น",
+                "type": "ORGANIZATION"
+              },
+              {
+                "entity": "อำเภอ",
+                "type": "LOCATION"
+              },
+              {
+                "entity": "จังหวัดขอนแก่น",
+                "type": "LOCATION"
+              }
+            ]
+          },
+          {
+            "text": "กระทรวงอุตสาหกรรมจัดสัมมนาแนะผู้ประกอบการอุตสาหกรรมไม้เพื่อพัฒนาเพิ่มมูลค่าสินค้าด้านการผลิตและส่งออกรองรับการเป็นประชาคมเศรษฐกิจอาเซียน",
+            "gold_entities": [
+              {
+                "entity": "กระทรวงอุตสาหกรรม",
+                "type": "ORGANIZATION"
+              },
+              {
+                "entity": "ประชาคมเศรษฐกิจอาเซียน",
+                "type": "ORGANIZATION"
+              }
+            ],
+            "pred_entities": [
+              {
+                "entity": "กระทรวงอุตสาหกรรม",
+                "type": "ORGANIZATION"
+              },
+              {
+                "entity": "อาเซียน",
+                "type": "ORGANIZATION"
+              }
+            ]
+          },
+          {
+            "text": "นายประกอบรัตน์เดชากุลทนายความตัวแทนของนางสังวาลย์กล่าวว่าลูกความเรียกค่าเสียหายเป็นเงิน6ล้านบาทเพราะได้รับบาดเจ็บสาหัสขาซ้ายหัก2ท่อนแผ่นหลังถูกน้ำร้อนจากหม้อน้ำรถลวกต้องรักษาโดยการขูดเอาเนื้อที่ตายทิ้งแล้วเอาเนื้อมาปะติดใหม่ในทางการแพทย์นั้นยังต้องรักษาอย่างต่อเนื่องและมีค่าใช้จ่ายมากอีกทั้งต้องคำนึงถึงค่าขาดรายได้ในขณะที่พักรักษาตัวด้วย",
+            "gold_entities": [
+              {
+                "entity": "นายประกอบรัตน์เดชากุล",
+                "type": "PERSON"
+              },
+              {
+                "entity": "นางสังวาลย์",
+                "type": "PERSON"
+              }
+            ],
+            "pred_entities": [
+              {
+                "entity": "นายประกอบรัตน์เดชากุล",
+                "type": "PERSON"
+              },
+              {
+                "entity": "นางสัง",
+                "type": "PERSON"
+              }
+            ]
+          }
+        ],
+        "sentiment": [
+          {
+            "text": "ทานได้ค่ะ น้ำซุป MK ต้มมาจากหัวผักกาด ซีอิ้วขาว เกลือ แลน้ำตาลค่ะ",
+            "gold_label": "neutral",
+            "pred_label": "positive",
+            "confidence": 0.9962
+          },
+          {
+            "text": "เคล็ดลับที่ขาดไม่ได้ในการป้องกันผิวจากแสงแดด คือการทาครีมกันแดด สาวๆบ้างคนอาจจะคิดว่ามันไม่ใช่เรื่องสำคัญเท่าไหร่ แต่บอกเลยว่า ผิดมาก เพราะแสงแดดสมัยนี้แรงมาก และมีอนุภาพการทำลายผิวสูงมาก ถ้าไม่อยากให้ผิวเราถูกทำร้ายแบบซ้ำๆซาก ควรทาครีมกันแดดที่ดีมีคุณภาพอย่าง Eucerin Sun Age Repair Serum ปัจจุบันครีมกันแดดมีมากมายให้เราเลือกซื้อก็จริง แต่ก็อย่าลืมเลือกสิ่งที่ดีที่สุดให้ตัวเราอย่าง Eucerin Sun Acne oil Control ค่ะ",
+            "gold_label": "neutral",
+            "pred_label": "positive",
+            "confidence": 0.9989
+          },
+          {
+            "text": "สำหรับสูตรของผม คือ Jack Daniel's หวานซ่อนเปรี้ยวชื่อ Jack Yellow Life ส่วนประกอบ Jack Daniel's 2 ชอท น้ำเก๊กฮวย น้ำมะนาว ใบมิ้นท์ เกลือเล็กน้อย วิธีปรุง นำ JackDaniel's มาเขย่ากับน้ำเก๊กฮวย เจือด้วยน้ำมะนาวบางๆ ตกแต่งด้วยใบมิ้น เสริฟด้วยแก้วที่ทาเกลือไว้ที่ปากแก้ว รสชาติที่จะได้คือหวาน หอม ซ่อนเปรี้ยว ด้วยคอนเซ็ปว่านี่แหละคือชีวิต จะหวานอย่างเดียวก็จะเลี่ยนไป จะเปรี้ยวเกินไปก็ไม่ใช่เรื่อง จึงควรจะมีทั้งเปรี้ยว ทั้งหวานคละเคล้ากันไปครับ",
+            "gold_label": "neutral",
+            "pred_label": "positive",
+            "confidence": 0.9996
+          },
+          {
+            "text": "หมูกระทะ ชาบู บุฟเฟต์ ฮอตพอต นี้คือชื่อลูกน้องมุก",
+            "gold_label": "neutral",
+            "pred_label": "positive",
+            "confidence": 0.9999
+          },
+          {
+            "text": "สำหรับงาน Transmisson : The Spirit of Warrior ต้องขวดนี้ค่ะ Jack Daniel's Tennessee Whiskey honey ป็นวิสกี้ที่โดดเด่นในเรื่องของความหอมหวานราวกับน้ำผึ้ง(เดือน5) เพราะนำเอา Honey Liqueur ถึง 4 ชนิดผสมเข้าไป ทำให้ได้รสเข้มข้นเหมือนกับดื่มน้ำผึ้งอยู่จริง ๆ แต่ไม่ได้หวานมากจนบาดคอนะคะ ผู้ชายก็ชอบผู้หญิงก็ต้องบอกว่าใช่!! แล้วเจอกันค่ะ <3",
+            "gold_label": "positive",
+            "pred_label": "neutral",
+            "confidence": 0.9999
+          }
+        ],
+        "qa": [
+          {
+            "question": "อันดับย่อยปลานกขุนทอง เป็นอันดับย่อยของปลาอะไร",
+            "context_preview": "อันดับย่อยปลานกขุนทอง (อังกฤษ: Wrasse, Cichlid, Parrotfish, Damsel) เป็นอันดับย่อยของปลาทะเลกระดูกแข็ง ในอันดับปลากะพง (Perciformes) ใช้ชื่อวิทยาศาสตร์ว่า Labroidei\n\nเป็นปลาที่มีลักษณะร่วมกัน คือ มีริมฝีปากหนา พบได้ทั้งน้ำจืด, น้ำกร่อย และทะเล ซึ่งปลาในอันดับย่อยนี้ ที่เป็นที่รู้...",
+            "gold_answers": [
+              "ปลาทะเลกระดูกแข็ง"
+            ],
+            "pred_answer": "Damsel)"
+          },
+          {
+            "question": "อันดับย่อยปลานกขุนทอง อยู่ในอันดับอะไร",
+            "context_preview": "อันดับย่อยปลานกขุนทอง (อังกฤษ: Wrasse, Cichlid, Parrotfish, Damsel) เป็นอันดับย่อยของปลาทะเลกระดูกแข็ง ในอันดับปลากะพง (Perciformes) ใช้ชื่อวิทยาศาสตร์ว่า Labroidei\n\nเป็นปลาที่มีลักษณะร่วมกัน คือ มีริมฝีปากหนา พบได้ทั้งน้ำจืด, น้ำกร่อย และทะเล ซึ่งปลาในอันดับย่อยนี้ ที่เป็นที่รู้...",
+            "gold_answers": [
+              "อันดับปลากะพง"
+            ],
+            "pred_answer": "อันดับปลากะพง (Perciformes)"
+          },
+          {
+            "question": "อันดับย่อยปลานกขุนทอง มีริมฝีปากอย่างไร",
+            "context_preview": "อันดับย่อยปลานกขุนทอง (อังกฤษ: Wrasse, Cichlid, Parrotfish, Damsel) เป็นอันดับย่อยของปลาทะเลกระดูกแข็ง ในอันดับปลากะพง (Perciformes) ใช้ชื่อวิทยาศาสตร์ว่า Labroidei\n\nเป็นปลาที่มีลักษณะร่วมกัน คือ มีริมฝีปากหนา พบได้ทั้งน้ำจืด, น้ำกร่อย และทะเล ซึ่งปลาในอันดับย่อยนี้ ที่เป็นที่รู้...",
+            "gold_answers": [
+              "ริมฝีปากหนา"
+            ],
+            "pred_answer": "อันดับย่อยของปลาทะเลกระดูกแข็ง ในอันดับปลากะพง (Perciformes)"
+          },
+          {
+            "question": "ปลาค้าวดำมีชื่อเรียกทางวิทยาศาสตร์ว่าอย่างไร",
+            "context_preview": "ปลาค้าวดำ หรือ ปลาเค้าดำ (ชื่อวิทยาศาสตร์: Wallagonia micropogon) เป็นปลาน้ำจืดชนิดหนึ่ง อยู่ในวงศ์ปลาเนื้ออ่อน (Siluridae) จัดเป็นปลาที่อยู่ในอันดับปลาหนัง (Siluriformes)\nปลาค้าวดำมีรูปร่างลำตัวยาวแต่ค่อนข้างป้อม ลำตัวที่อยู่ค่อนไปทางหางมีลักษณะแบนข้างมาก พื้นลำตัวสีเทาถึงดำสนิท...",
+            "gold_answers": [
+              "ชื่อวิทยาศาสตร์: Wallagonia micropogon"
+            ],
+            "pred_answer": "ชื่อวิทยาศาสตร์: Wallagonia"
+          },
+          {
+            "question": "ปลาค้าวดำเป็นปลาน้ำจืดที่จัดอยู่วงศ์ของพันธุ์ปลาชนิดใด",
+            "context_preview": "ปลาค้าวดำ หรือ ปลาเค้าดำ (ชื่อวิทยาศาสตร์: Wallagonia micropogon) เป็นปลาน้ำจืดชนิดหนึ่ง อยู่ในวงศ์ปลาเนื้ออ่อน (Siluridae) จัดเป็นปลาที่อยู่ในอันดับปลาหนัง (Siluriformes)\nปลาค้าวดำมีรูปร่างลำตัวยาวแต่ค่อนข้างป้อม ลำตัวที่อยู่ค่อนไปทางหางมีลักษณะแบนข้างมาก พื้นลำตัวสีเทาถึงดำสนิท...",
+            "gold_answers": [
+              "วงศ์ปลาเนื้ออ่อน (Siluridae)"
+            ],
+            "pred_answer": "อยู่ในวงศ์ปลาเนื้ออ่อน (Siluridae)"
+          }
+        ]
+      }
+    },
+    "multitask_checkpoint_best_early": {
+      "checkpoint": "thai_nlp_outputs/checkpoint_best",
+      "global_step": 500,
+      "notes": "Early-stopped checkpoint frozen at step 500 because summed raw validation loss across tasks increased afterwards while task F1/EM continued improving up to step 50,000.",
+      "metrics": {
+        "ner": {
+          "ner_precision": 0.3403,
+          "ner_recall": 0.4276,
+          "ner_f1": 0.379,
+          "ner_f1_ORGANIZATION": 0.4099,
+          "ner_f1_PERSON": 0.391,
+          "ner_f1_LOCATION": 0.3204
+        },
+        "sentiment": {
+          "sentiment_accuracy": 0.6672,
+          "sentiment_macro_f1": 0.5791
+        },
+        "qa": {
+          "qa_exact_match": 0.0122,
+          "qa_f1": 0.104
+        }
+      }
+    }
+  }
+}

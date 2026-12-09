@@ -15,8 +15,8 @@ while root.parent != root:
         break
     root = root.parent
 
-from model.embedding import ThaiEmbedding
-from model.transformer_block import TransformerBlock
+from model.embedding import ThaiEmbedding  # noqa: E402
+from model.transformer_block import TransformerBlock  # noqa: E402
 
 @dataclass
 class ModelConfig:

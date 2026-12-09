@@ -1,8 +1,7 @@
 import unittest
 import torch
-import torch.nn as nn
 from torch.utils.data import DataLoader
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 import tempfile
 import os
 import shutil
@@ -69,7 +68,8 @@ class TestTrainer(unittest.TestCase):
 
         # Link mock outputs to dummy_param so backward pass works
         # Use side_effect to return new tensors with new computation graphs on every call
-        scale_fn = lambda: dummy_param.sum() * 0.0 + 1.0
+        def scale_fn():
+            return dummy_param.sum() * 0.0 + 1.0
         
         # mock encoder + heads
         B, T, D = 2, 16, 64
