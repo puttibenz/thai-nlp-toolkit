@@ -1,5 +1,4 @@
 import unittest
-import torch
 import torch.nn as nn
 from training.optimizer import get_optimizer, get_scheduler
 

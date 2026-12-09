@@ -1,7 +1,7 @@
 import math
 from torch.optim import AdamW
 from torch.optim.lr_scheduler import LambdaLR
-from typing import Any, List, Optional
+from typing import Any
 
 
 def get_optimizer(

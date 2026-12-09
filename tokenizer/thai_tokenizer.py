@@ -1,6 +1,6 @@
 import os
 import json
-from typing import List, Dict, Optional
+from typing import List, Dict
 import sentencepiece as spm
 import torch
 from .preprocess import preprocess_thai   # จาก Phase 1

@@ -5,7 +5,7 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 from torch.amp import GradScaler, autocast
-from typing import Dict, List, Optional, Any
+from typing import Dict, Optional
 
 from .losses import MultiTaskLoss
 from .optimizer import get_optimizer, get_scheduler
@@ -316,7 +316,7 @@ class MultiTaskTrainer:
         if not os.path.exists(ckpt_file):
             raise FileNotFoundError(f"ไม่พบ checkpoint: {ckpt_file}")
 
-        ckpt = torch.load(ckpt_file, map_location=self.device)
+        ckpt = torch.load(ckpt_file, map_location=self.device, weights_only=False)
 
         self.model.load_state_dict(ckpt["model_state"])
         self.optimizer.load_state_dict(ckpt["optimizer_state"])

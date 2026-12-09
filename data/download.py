@@ -1,6 +1,8 @@
 # data/download.py
 from datasets import load_dataset
-import json, os, csv
+import csv
+import json
+import os
 
 def download_all(output_dir="data/raw"):
     os.makedirs(output_dir, exist_ok=True)
@@ -85,7 +87,11 @@ if __name__ == "__main__":
     parser.add_argument("--output_dir", default="data/raw")
     args = parser.parse_args()
 
-    if args.task == "all":       download_all(args.output_dir)
-    elif args.task == "ner":     download_ner(args.output_dir)
-    elif args.task == "sentiment": download_sentiment(args.output_dir)
-    elif args.task == "qa":      download_qa(args.output_dir)
+    if args.task == "all":
+        download_all(args.output_dir)
+    elif args.task == "ner":
+        download_ner(args.output_dir)
+    elif args.task == "sentiment":
+        download_sentiment(args.output_dir)
+    elif args.task == "qa":
+        download_qa(args.output_dir)

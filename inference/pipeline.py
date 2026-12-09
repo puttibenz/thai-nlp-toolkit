@@ -1,10 +1,12 @@
 # inference/pipeline.py
 import os
-import json
 import torch
 import yaml
 from typing import List, Dict, Any, Optional
 
+from pythainlp.tokenize import word_tokenize
+
+from tokenizer.preprocess import preprocess_thai
 from tokenizer.thai_tokenizer import ThaiTokenizer
 from model.encoder import ThaiTransformerEncoder, ModelConfig
 from model.heads.ner_head import NERHead
@@ -63,7 +65,7 @@ class ThaiNLPPipeline:
         if not os.path.exists(ckpt_path):
             raise FileNotFoundError(f"ไม่พบ checkpoint: {ckpt_path}")
 
-        ckpt = torch.load(ckpt_path, map_location=self.device)
+        ckpt = torch.load(ckpt_path, map_location=self.device, weights_only=False)
         self.model.load_state_dict(ckpt["model_state"])
         self.model.to(self.device)
         self.model.eval()
@@ -129,56 +131,42 @@ class ThaiNLPPipeline:
     def _predict_ner(self, text: str) -> List[Dict[str, str]]:
         """
         คืน list ของ {"token": str, "label": str}
-        กรอง [CLS], [SEP], padding ออก และ merge subwords กลับเป็นคำ
+        ใช้ PyThaiNLP word_tokenize แล้ว encode ทีละคำให้ตรงกับ NERDataset ตอน training
         """
-        encoded    = self.tokenizer.batch_encode(
-            [text], max_length=512, padding=False, return_tensors=False
-        )
-        input_ids  = encoded["input_ids"][0]
-        attn_mask  = encoded["attention_mask"][0]
+        cleaned = preprocess_thai(text)
+        if not cleaned:
+            return []
 
-        hidden, _  = self._encode(input_ids, attn_mask)
-        logits     = self.model.ner_head(hidden)          # (1, T, num_labels)
-        pred_ids   = logits[0].argmax(dim=-1).tolist()    # (T,)
+        words = word_tokenize(cleaned, engine="newmm", keep_whitespace=False)
+        max_seq_len = getattr(getattr(self.model.encoder, "config", None), "max_seq_len", 512)
+        max_tokens = max_seq_len - 1  # เว้นที่สำหรับ [SEP]
 
-        # decode tokens กลับเป็น string แล้ว zip กับ label
-        pieces = self.tokenizer.sp.id_to_piece(input_ids)
-        special = {
-            self.tokenizer.cls_id,
-            self.tokenizer.sep_id,
-            self.tokenizer.pad_id,
-        }
+        input_ids = [self.tokenizer.cls_id]
+        word_positions = []
 
-        entities = []
-        current_word  = ""
-        current_label = "O"
-
-        for token_id, label_id in zip(input_ids, pred_ids):
-            if token_id in special:
+        for word in words:
+            word_ids = self.tokenizer.sp.encode(word, out_type=int)
+            if not word_ids:
                 continue
+            if len(input_ids) + len(word_ids) > max_tokens:
+                break
+            word_positions.append((word, len(input_ids)))
+            input_ids.extend(word_ids)
 
-            piece = self.tokenizer.sp.id_to_piece([token_id])[0]
-            label = NER_ID2LABEL.get(label_id, "O")
+        input_ids.append(self.tokenizer.sep_id)
+        attn_mask = [1] * len(input_ids)
 
-            # SentencePiece ใช้ "▁" นำหน้า subword แรกของคำ
-            if piece.startswith("▁") or not current_word:
-                # บันทึกคำก่อนหน้า (ถ้ามี)
-                if current_word:
-                    entities.append({
-                        "token": current_word,
-                        "label": current_label,
-                    })
-                current_word  = piece.lstrip("▁")
-                current_label = label
-            else:
-                # subword ต่อเนื่อง — merge เข้ากับคำปัจจุบัน
-                current_word += piece
+        hidden, _ = self._encode(input_ids, attn_mask)
+        logits = self.model.ner_head(hidden)          # (1, T, num_labels)
+        pred_ids = logits[0].argmax(dim=-1).tolist()    # (T,)
 
-        # บันทึกคำสุดท้าย
-        if current_word:
-            entities.append({"token": current_word, "label": current_label})
-
-        return entities
+        return [
+            {
+                "token": word,
+                "label": NER_ID2LABEL.get(pred_ids[pos], "O"),
+            }
+            for word, pos in word_positions
+        ]
 
     def _predict_sentiment(self, text: str) -> Dict[str, Any]:
         """

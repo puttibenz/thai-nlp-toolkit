@@ -25,7 +25,7 @@ while root.parent != root:
         break
     root = root.parent
 
-from tokenizer.preprocess import preprocess_thai, preprocess_file
+from tokenizer.preprocess import preprocess_thai, preprocess_file  # noqa: E402
 
 logging.basicConfig(
     level=logging.INFO,
@@ -116,7 +116,7 @@ def train_sentencepiece(
     """
     model_path = os.path.join(output_dir, model_prefix)
 
-    log.info(f"training SentencePiece BPE...")
+    log.info("training SentencePiece BPE...")
     log.info(f"  vocab_size={vocab_size}, character_coverage={character_coverage}")
 
     spm.SentencePieceTrainer.train(
@@ -211,7 +211,7 @@ def main():
     os.makedirs(args.output_dir, exist_ok=True)
 
     # ── Step 1: Validate ────────────────────────────
-    n_lines = validate_corpus(args.corpus)
+    validate_corpus(args.corpus)
 
     # ── Step 2: Preprocess ──────────────────────────
     if args.skip_preprocess:

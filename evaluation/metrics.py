@@ -79,9 +79,12 @@ def compute_ner_metrics(
         fp_total += len(fp_entities)
         fn_total += len(fn_entities)
 
-        for (etype, *_) in tp_entities: per_type[etype]["tp"] += 1
-        for (etype, *_) in fp_entities: per_type[etype]["fp"] += 1
-        for (etype, *_) in fn_entities: per_type[etype]["fn"] += 1
+        for (etype, *_) in tp_entities:
+            per_type[etype]["tp"] += 1
+        for (etype, *_) in fp_entities:
+            per_type[etype]["fp"] += 1
+        for (etype, *_) in fn_entities:
+            per_type[etype]["fn"] += 1
 
     def _prf(tp, fp, fn) -> Tuple[float, float, float]:
         precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0

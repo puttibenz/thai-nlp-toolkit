@@ -41,9 +41,9 @@ class TestThaiTokenizer(unittest.TestCase):
             tok.sp.encode.side_effect = None
 
             # test truncation
-            long_text_ids = tok.encode("x" * 1000)  # mock คืน [10,20,30,40] เสมอ
+            tok.encode("x" * 1000)  # mock คืน [10,20,30,40] เสมอ
             tok.sp.encode.return_value = list(range(600))  # simulate long sequence
-            ids_long = tok.encode("long")
+            tok.encode("long")
             # จริงๆ ทดสอบ truncation logic ตรงๆ แทน
             ids_raw = [4] + list(range(600)) + [5]  # 602 tokens
             max_len = 512
